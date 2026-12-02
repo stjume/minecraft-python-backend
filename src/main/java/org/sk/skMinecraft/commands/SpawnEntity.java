@@ -57,5 +57,6 @@ public class SpawnEntity extends Command{
             String output = GetEntity.informationString(SkMinecraft.seperator, uuid, entity);
             writer.println(output);
         });
+        this.writer.println(SkMinecraft.getSuccessMessage());
     }
 }

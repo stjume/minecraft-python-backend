@@ -3,6 +3,7 @@ package org.sk.skMinecraft.commands;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
+import org.sk.skMinecraft.SkMinecraft;
 import org.sk.skMinecraft.SkMinecraft.StringCommand;
 import org.sk.skMinecraft.commands.ArgumentParser.ParseResult;
 
@@ -81,6 +82,7 @@ public class SetPlayerVelocity extends Command {
 
             }
         });
+        this.writer.println(SkMinecraft.getSuccessMessage());
     }
 
     private void useNewVelocity(Player target, Vector velocity) {
