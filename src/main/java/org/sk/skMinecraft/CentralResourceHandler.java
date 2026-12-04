@@ -15,6 +15,10 @@ public class CentralResourceHandler {
     }
 
     public static synchronized void addChatMessage(ChatMessage message) {
+        while(chatMessages.size() > 200) {
+            chatMessages.remove(0);
+        }
+
         chatMessages.add(message);
     }
 
