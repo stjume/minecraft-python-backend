@@ -33,7 +33,7 @@ public class PollChat extends Command {
 
     @Override
     public void apply() {
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        SkMinecraft.runOnMainThread(() -> {
             ArrayList<ChatMessage> messages = CentralResourceHandler.getChatMessages();
             String output = messages.stream()
                 .map(message -> formatMessage(message))

@@ -4,6 +4,7 @@ import java.util.Iterator;
 
 import org.bukkit.Bukkit;
 import org.bukkit.boss.KeyedBossBar;
+import org.sk.skMinecraft.SkMinecraft;
 import org.sk.skMinecraft.SkMinecraft.StringCommand;
 
 public class DeleteAllBossBars extends Command {
@@ -12,7 +13,7 @@ public class DeleteAllBossBars extends Command {
 
     @Override
     public void apply() {
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        SkMinecraft.runOnMainThread(() -> {
             Iterator<KeyedBossBar> bossBars =Bukkit.getBossBars();
 
             while(bossBars.hasNext()) {
