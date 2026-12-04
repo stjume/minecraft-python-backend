@@ -4,6 +4,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Player;
+import org.sk.skMinecraft.SkMinecraft;
 import org.sk.skMinecraft.SkMinecraft.StringCommand;
 import org.sk.skMinecraft.commands.ArgumentParser.ParseResult;
 
@@ -47,7 +48,7 @@ public class SetPlayerStat extends Command {
 
     @Override
     public void apply() {
-        Bukkit.getScheduler().runTask(this.plugin, () -> {
+        SkMinecraft.runOnMainThread(() -> {
             Player[] players = Bukkit.getOnlinePlayers().toArray(new Player[0]);
             if(playerIndex < 0 || playerIndex >= players.length) {
                 return;

@@ -1,10 +1,12 @@
 package org.sk.skMinecraft;
 
 import org.bukkit.Bukkit;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.sk.skMinecraft.commands.Command;
 import org.sk.skMinecraft.data.ChatMessage;
@@ -13,10 +15,13 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.lang.reflect.Method;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.concurrent.Executor;
+import java.util.logging.Level;
 
 public final class SkMinecraft extends JavaPlugin implements Listener {
 
@@ -25,6 +30,56 @@ public final class SkMinecraft extends JavaPlugin implements Listener {
 
     public static String seperator = "𝇉";
     public static String secondLevelSeperator = "𝇊";
+
+    public static Method executeOnMainThread;
+    public static Object mcServer;
+
+    private static Executor nmsExecutor; // null -> fall back to Bukkit scheduler
+    private static Thread mainThread;
+    private static Plugin plugin;
+
+    /** Call from onEnable (runs on the main thread). */
+    public static void initMainThread(Plugin p) {
+        plugin = p;
+        mainThread = Thread.currentThread();
+        try {
+            Object craftServer = Bukkit.getServer();
+            nmsExecutor = (Executor) craftServer.getClass().getMethod("getServer").invoke(craftServer);
+        } catch (ReflectiveOperationException | ClassCastException e) {
+            nmsExecutor = null;
+        }
+    }
+
+    /** Runs immediately if already on main, otherwise ASAP on main. */
+    public static void runOnMainThread(Runnable r) {
+        if (Thread.currentThread() == mainThread) {
+            r.run();
+            return;
+        }
+        if (!plugin.isEnabled())
+            return;
+
+        Runnable guarded = () -> {
+            // Server stopped -> execute() ran us inline on the async thread: drop it.
+            if (Thread.currentThread() != mainThread || !plugin.isEnabled())
+                return;
+            try {
+                r.run();
+            } catch (Throwable t) {
+                plugin.getLogger().log(Level.SEVERE, "Main-thread task failed", t);
+            }
+        };
+
+        if (nmsExecutor != null)
+            nmsExecutor.execute(guarded);
+        else
+            Bukkit.getScheduler().runTask(plugin, guarded);
+    }
+
+    /** Always defers to the next tick; use this from event handlers. */
+    public static void runNextTick(Runnable r) {
+        Bukkit.getScheduler().runTask(plugin, r);
+    }
 
     public record StringCommand(String name, String[] arguments) {
     };
@@ -77,6 +132,7 @@ public final class SkMinecraft extends JavaPlugin implements Listener {
     public void onEnable() {
         CentralResourceHandler.init();
         getServer().getPluginManager().registerEvents(this, this);
+        initMainThread(this);
         startTcpListener();
     }
 

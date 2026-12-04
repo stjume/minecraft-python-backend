@@ -6,6 +6,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.sk.skMinecraft.SkMinecraft;
 import org.sk.skMinecraft.SkMinecraft.StringCommand;
 import org.sk.skMinecraft.commands.ArgumentParser.ParseResult;
 
@@ -55,7 +56,7 @@ public class AddInventory extends Command{
 
     @Override
     public void apply() {
-        Bukkit.getScheduler().runTask(this.plugin, () -> {
+        SkMinecraft.runOnMainThread(() -> {
             Player[] players = Bukkit.getOnlinePlayers().toArray(new Player[0]);
             Player target = players[playerIndex];
 

@@ -49,7 +49,7 @@ public class SpawnEntity extends Command{
 
     @Override
     public void apply() {
-        Bukkit.getScheduler().runTask(this.plugin, () -> {
+        SkMinecraft.runOnMainThread(() -> {
             Location loc = new Location(this.world, x, y, z);
             Entity entity = world.spawnEntity(loc, this.type);
 

@@ -5,6 +5,7 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.sk.skMinecraft.SkMinecraft;
 import org.sk.skMinecraft.SkMinecraft.StringCommand;
 import org.sk.skMinecraft.commands.ArgumentParser.ParseResult;
 import org.sk.skMinecraft.data.Position;
@@ -69,7 +70,7 @@ public class EditEntity extends Command {
 
     @Override
     public void apply() {
-        Bukkit.getScheduler().runTask(this.plugin, () -> {
+        SkMinecraft.runOnMainThread(() -> {
             Entity ent = null;
             for (World world : Bukkit.getWorlds()) {
                 for (Entity entity : world.getEntities()) {
