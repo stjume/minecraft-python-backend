@@ -2,6 +2,7 @@ package org.sk.skMinecraft.commands;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.sk.skMinecraft.SkMinecraft;
 import org.sk.skMinecraft.SkMinecraft.StringCommand;
 import org.sk.skMinecraft.commands.ArgumentParser.ParseResult;
 
@@ -26,7 +27,7 @@ public class GetPlayerByName extends Command {
 
     @Override
     public void apply() {
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        SkMinecraft.runOnMainThread(() -> {
             Player[] players = Bukkit.getOnlinePlayers().toArray(new Player[0]);
 
             Player target = null;

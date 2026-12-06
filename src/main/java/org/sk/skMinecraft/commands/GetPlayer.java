@@ -115,7 +115,7 @@ public class GetPlayer extends Command {
 
     @Override
     public void apply() {
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        SkMinecraft.runOnMainThread(() -> {
             Player[] players = Bukkit.getOnlinePlayers().toArray(new Player[0]);
             if (playerIndex < 0 || playerIndex >= players.length) {
                 writer.println("error invalid_index");

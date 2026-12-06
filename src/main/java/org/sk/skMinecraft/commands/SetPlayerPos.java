@@ -4,6 +4,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
+import org.sk.skMinecraft.SkMinecraft;
 import org.sk.skMinecraft.SkMinecraft.StringCommand;
 import org.sk.skMinecraft.commands.ArgumentParser.ParseResult;
 
@@ -52,7 +53,7 @@ public class SetPlayerPos extends Command {
 
     @Override
     public void apply() {
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        SkMinecraft.runOnMainThread(() -> {
             Player[] players = Bukkit.getOnlinePlayers().toArray(new Player[0]);
             if(playerIndex < 0 || playerIndex >= players.length) {
                 writer.println("error invalid_index");

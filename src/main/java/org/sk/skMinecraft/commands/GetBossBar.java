@@ -21,7 +21,7 @@ public class GetBossBar extends Command {
 
     @Override
     public void apply() {
-        Bukkit.getScheduler().runTask(this.plugin, () -> {
+        SkMinecraft.runOnMainThread(() -> {
             NamespacedKey key = new NamespacedKey(this.plugin, name);
 
             KeyedBossBar bossbar = Bukkit.getBossBar(key);

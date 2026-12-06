@@ -56,7 +56,7 @@ public class GetEntity extends Command {
 
     @Override
     public void apply() {
-        Bukkit.getScheduler().runTask(this.plugin, () -> {
+        SkMinecraft.runOnMainThread(() -> {
             Entity ent = Bukkit.getEntity(this.target);
 
             if (ent == null) {
