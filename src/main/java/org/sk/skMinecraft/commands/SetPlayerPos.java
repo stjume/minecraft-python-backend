@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.sk.skMinecraft.SkMinecraft;
 import org.sk.skMinecraft.SkMinecraft.StringCommand;
 import org.sk.skMinecraft.commands.ArgumentParser.ParseResult;
+import org.sk.skMinecraft.util.PlayerUtil;
 
 public class SetPlayerPos extends Command {
 
@@ -16,13 +17,13 @@ public class SetPlayerPos extends Command {
     private World world;
     private int rot;
     private boolean setRot;
-    private int playerIndex;
+    private PlayerUtil player;
 
     public SetPlayerPos(StringCommand command ){
         ArgumentParser parser = new ArgumentParser();
 
         parser.addPositionalArguments(
-            ArgumentParser.IntParser,
+            ArgumentParser.PlayerParser,
             ArgumentParser.DoubleParser,
             ArgumentParser.DoubleParser,  
             ArgumentParser.DoubleParser, 
@@ -38,7 +39,7 @@ public class SetPlayerPos extends Command {
             return;
         }
 
-        this.playerIndex = result.getPositional(0);
+        this.player = result.getPositional(0);
         this.x = result.getPositional(1);
         this.y = result.getPositional(2);
         this.z = result.getPositional(3);
@@ -54,13 +55,7 @@ public class SetPlayerPos extends Command {
     @Override
     public void apply() {
         SkMinecraft.runOnMainThread(() -> {
-            Player[] players = Bukkit.getOnlinePlayers().toArray(new Player[0]);
-            if(playerIndex < 0 || playerIndex >= players.length) {
-                writer.println("error invalid_index");
-                return;
-            }
-
-            Player player = players[playerIndex];
+            Player player = this.player.getPlayer();
             Location loc = new Location(this.world, this.x, this.y, this.z);
             if(!this.setRot) {
                 loc.setYaw(player.getLocation().getYaw());
