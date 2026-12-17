@@ -55,7 +55,7 @@ public class ShowTitle extends Command {
             for (int i = 0; i < players.length; i++) {
                 players[i].sendTitle(this.title, this.subtitle, this.fadeIn, this.stay, this.fadeOut);
             }
-            
+
             return;
         }
 
