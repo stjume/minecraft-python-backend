@@ -67,9 +67,9 @@ The 1.21.x target needs a Java 21 JDK, the 26.x target needs a Java 25 JDK.
 
 - The symbols around arguments: `<>` `??` `!!` indicate the type of the argument. [Type](#argument-types)
 - A detailed explanation of each command can be found further down [Details](#protocol-details).
-- Throughout the commands there are references to indices of online players, it is important to note that currently the index is completly based on the order the players joined in and will change if the players disconnect and rejoin. Currently there is no way to identify the players unqiuely based on a id.
-  - You can of course still differantiate the players based on their names
+- Commands that act on a single player take a player argument `<player:Player>`, which identifies the player either by index or by name. See [Player Arguments](#player-arguments).
 - We use the symbol `𝇉` as the seperator between arguments
+- We use the symbol `𝇊` as the second-level seperator inside a single argument (e.g. in `name𝇊Player1`)
 
 #### Dimensions
 
@@ -80,16 +80,18 @@ The 1.21.x target needs a Java 21 JDK, the 26.x target needs a Java 25 JDK.
 
 ### Player
 
-- `getPlayer𝇉<index:int>` gets information about a player. [Details](#command-getplayer)
-- `getPlayerByName𝇉<name:String>` gets information about a player by name
-- `setPlayerPos𝇉<playerindex:int>𝇉<x:int>𝇉<y:int>𝇉<z:int>𝇉<dimension>𝇉?rotation:int?` Set the player position [Details](#command-setplayerpos)
-- `setPlayerStat𝇉<type:string>𝇉<playerIndex:int>𝇉<value:double>` Set a player stat [Details](#command-setplayerstat)
-- `showTitle𝇉<playerIndex:int𝇉<title:String>𝇉<subtitle:String>𝇉<fadeIn:int>𝇉<stay:int>𝇉<fadeOut:int>` Show a Title to players [Details](#command-showtitle)
+- `getPlayer𝇉<player:Player>` gets information about a player. [Details](#command-getplayer)
+- `getPlayerByName𝇉<name:String>` gets information about a player by name [Details](#command-getplayerbyname)
+- `getAllPlayers` gets the names of all online players [Details](#command-getallplayers)
+- `setPlayerPos𝇉<player:Player>𝇉<x:int>𝇉<y:int>𝇉<z:int>𝇉<dimension>𝇉?rotation:int?` Set the player position [Details](#command-setplayerpos)
+- `setPlayerStat𝇉<type:string>𝇉<player:Player>𝇉<value:double>` Set a player stat [Details](#command-setplayerstat)
+- `setPlayerVelocity𝇉<type:String>𝇉<player:Player>𝇉<value:double>𝇉?x:double?𝇉?y:double?𝇉?z:double?𝇉!add!` Give a player an impulse [Details](#command-setplayervelocity)
+- `showTitle𝇉<player:Player|int>𝇉<title:String>𝇉<subtitle:String>𝇉<fadeIn:int>𝇉<stay:int>𝇉<fadeOut:int>` Show a Title to players [Details](#command-showtitle)
 
 #### Inventory
 
-- `addInv𝇉<playerIndex:int>𝇉<materialId:String>𝇉?name:String?𝇉?slot:int?𝇉!unbreakable!` Add an Item to the Inventor [Details](#command-addinv)
-- `getInv𝇉<playerIndex:int>` Returns the inventory of a player [Details](#command-getinv)
+- `addInv𝇉<player:Player>𝇉<materialId:String>𝇉<amount:int>𝇉?name:String?𝇉?slot:int?𝇉!unbreakable!` Add an Item to the Inventory [Details](#command-addinv)
+- `getInv𝇉<player:Player>` Returns the inventory of a player [Details](#command-getinv)
 
 ## Block
 
@@ -141,6 +143,20 @@ Flags are arguments that toggle an effect, the send command just needs to contai
 
 - They too must come **after** any positional arguments
 
+### Player Arguments
+
+Commands that act on a player take a positional player argument, marked as `<player:Player>`. It identifies an online player in one of the following forms:
+
+| Form | Example | Meaning |
+|---|---|---|
+| `<index>` | `0` | The online player with this index |
+| `index𝇊<index>` | `index𝇊0` | The same as above, written explicitly |
+| `name𝇊<name>` | `name𝇊Player1` | The online player with exactly this name (case sensitive) |
+
+- Note that `𝇊` is the second-level seperator, **not** the argument seperator `𝇉`.
+- The index is based on the order in which the players joined. It changes when players disconnect and rejoin, so use the `name𝇊` form to address a specific player reliably.
+- If no online player matches (index out of range, unknown name, or an unknown prefix other than `index` / `name`), the command is rejected as invalid and the server sends **no response**, even for commands that normally return something, such as `getPlayer` or `getInv`.
+
 ### General notes
 
 - Optional arguments and flags can be in an arbitrary order
@@ -151,11 +167,11 @@ Flags are arguments that toggle an effect, the send command just needs to contai
 
 ### Command: getPlayer
 
-- `getPlayer𝇉<index:int>` gets information about a player
+- `getPlayer𝇉<player:Player>` gets information about a player
 
 #### Args
 
-- `index` the index of the online Player
+- `player` the online player, by index or name (see [Player Arguments](#player-arguments))
 
 #### Returns
 
@@ -179,11 +195,18 @@ Flags are arguments that toggle an effect, the send command just needs to contai
 
 - If the player is not looking at anything the `looking_at_block` will be AIR
 - The rotation will be between -180 and 180
+- The returned `<index>` is the player's current index, also when the player was addressed by name
+- If no player matches, nothing is returned (see [Player Arguments](#player-arguments))
 
 #### Example
 
 ```bash
 getPlayer𝇉0
+0𝇉Player1𝇉-6.046𝇉64.000𝇉-5.352𝇉world𝇉101𝇉GRASS_BLOCK𝇉false𝇉10.000𝇉10.000𝇉20.000𝇉5.000𝇉0.000𝇉0.000𝇉1:WHEAT_SEEDS;:1
+```
+
+```bash
+getPlayer𝇉name𝇊Player1
 0𝇉Player1𝇉-6.046𝇉64.000𝇉-5.352𝇉world𝇉101𝇉GRASS_BLOCK𝇉false𝇉10.000𝇉10.000𝇉20.000𝇉5.000𝇉0.000𝇉0.000𝇉1:WHEAT_SEEDS;:1
 ```
 
@@ -225,12 +248,12 @@ Player1𝇉Player2𝇉Player3
 
 ### Command: setPlayerStat
 
-- `setPlayerStat𝇉<type:string>𝇉<playerIndex:int>𝇉<value:double>`
+- `setPlayerStat𝇉<type:string>𝇉<player:Player>𝇉<value:double>`
 
 #### Args
 
 - `type` one of `MAX_HEALTH`, `HEALTH`, `FOOD_LEVEL`, `SATURATION`, `XP_LEVEL`, `XP_PROGRESS`
-- `playerIndex` the index of the online player
+- `player` the online player, by index or name (see [Player Arguments](#player-arguments))
 - `value`: the value the respective stat should be set to
 
 ### Example
@@ -240,9 +263,14 @@ setPlayerStat𝇉MAX_HEALTH𝇉0𝇉10
 
 ```
 
+```bash
+setPlayerStat𝇉HEALTH𝇉name𝇊Player1𝇉20
+
+```
+
 ### Command: setPlayerVelocity
 
-- `setPlayerVelocity𝇉<type:String𝇉<playerIndex:int>𝇉<value:double>?x:double?𝇉?y:double?𝇉?z:double?!add!`
+- `setPlayerVelocity𝇉<type:String>𝇉<player:Player>𝇉<value:double>𝇉?x:double?𝇉?y:double?𝇉?z:double?𝇉!add!`
 
 #### Args
 
@@ -251,7 +279,7 @@ setPlayerStat𝇉MAX_HEALTH𝇉0𝇉10
   - `Down` is an impulse straight down
   - `BACK` is an impulse away from the players looking direction
   - `LOOKING` is an impulse in the direction the player is looking
-- `playerIndex` the index of the online player
+- `player` the online player, by index or name (see [Player Arguments](#player-arguments))
 - `value` the strength of the impulse. The stength of a normal player jump is 0.5
 - `x,y,z` the position in case the `type=VECTOR`
 - `add` this flags controls whether the velocity is set or added, if the flag is set the new velocity is added onto the current velocity
@@ -265,11 +293,11 @@ setPlayerVelocity𝇉UP𝇉0𝇉1
 
 ### Command: showTitle
 
-- `showTitle𝇉<playerIndex:int>𝇉<title:String>𝇉<subtitle:String>𝇉<fadeIn:int>𝇉<stay:int>𝇉<fadeOut:int>`
+- `showTitle𝇉<player:Player|int>𝇉<title:String>𝇉<subtitle:String>𝇉<fadeIn:int>𝇉<stay:int>𝇉<fadeOut:int>`
 
 #### Args
 
-- `playerIndex` Index of a player, if the index is smaller then 0 the title is shown to all players
+- `player` the online player, by index or name (see [Player Arguments](#player-arguments)). Alternatively a negative number (e.g. `-1`), in which case the title is shown to all players
 - `title` The title to show
 - `subtitle` The subtitle to show
 - `fadeIn` The time it takes for the title to fade in, in ticks
@@ -283,13 +311,18 @@ showTitle𝇉-1𝇉Das ist ein Title𝇉Mit einem subtitle𝇉200𝇉200𝇉200
 
 ```
 
+```bash
+showTitle𝇉name𝇊Player1𝇉Hallo𝇉Nur fuer dich𝇉20𝇉60𝇉20
+
+```
+
 ### Command: addInv
 
-- `addInv𝇉<playerIndex:int>𝇉<materialId:String>𝇉?name:String?𝇉?slot:int?𝇉!unbreakable!`
+- `addInv𝇉<player:Player>𝇉<materialId:String>𝇉<amount:int>𝇉?name:String?𝇉?slot:int?𝇉!unbreakable!`
 
 #### Args
 
-- `<playerIndex>` the index of the player
+- `<player>` the online player, by index or name (see [Player Arguments](#player-arguments))
 - `<materialId>` the material
 - `<amount>` The amount that should be added
 - `?name?` the custom name of the stack in the inventory
@@ -305,15 +338,17 @@ addInv𝇉0𝇉wooden_pickaxe𝇉1𝇉unbreakable𝇉name:Adrians Pickaxe𝇉slo
 
 ### Command: getInv
 
-- `getInv𝇉<playerIndex:int>` Returns the inventory of a player
+- `getInv𝇉<player:Player>` Returns the inventory of a player
 
 #### Args
 
-- `<playerIndex>` Index of the player to query
+- `<player>` the online player to query, by index or name (see [Player Arguments](#player-arguments))
 
 #### Returns
 
 A series of items of the following structure: `<index:int>:<materialname:String>;<displayname:String>:<amount:int>`, these are separated by spaces. Notably only inventory slots with content will be sent everything else can be assumed to be empty.
+
+If no player matches, nothing is returned (see [Player Arguments](#player-arguments)).
 
 #### Example
 
@@ -324,11 +359,11 @@ getInv𝇉0
 
 ### Command: setPlayerPos
 
-- `setPlayerPos𝇉<playerindex:int>𝇉<x:int𝇉<y:int>𝇉<z:int>𝇉<dimension:String>𝇉?rotation:int?`
+- `setPlayerPos𝇉<player:Player>𝇉<x:int>𝇉<y:int>𝇉<z:int>𝇉<dimension:String>𝇉?rotation:int?`
 
 #### Args
 
-- `playerIndex` the index of the online player
+- `player` the online player, by index or name (see [Player Arguments](#player-arguments))
 - `<x:>, <y>, <z> <dimension>` the new position of the player (see [dimensions](#dimensions))
 - `?rotation?` optionaly the direction the player should be looking in
 
