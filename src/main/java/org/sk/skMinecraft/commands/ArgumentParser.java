@@ -1,10 +1,13 @@
 package org.sk.skMinecraft.commands;
 
+import java.security.InvalidParameterException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.function.Function;
+
+import org.sk.skMinecraft.util.PlayerUtil;
 
 
 public class ArgumentParser {
@@ -14,6 +17,15 @@ public class ArgumentParser {
     public static Function<String, Object> DoubleParser = Double::parseDouble;
     public static Function<String, Object> BooleanParser = (arg) -> {
         return arg.equalsIgnoreCase("true");
+    };
+    public static Function<String, Object> PlayerParser = (arg) -> {
+        PlayerUtil player = new PlayerUtil(arg);
+        
+        if(!player.isValid()) {
+            throw new InvalidParameterException();
+        }
+
+        return player;
     };
 
     public static class ArgumentResult {

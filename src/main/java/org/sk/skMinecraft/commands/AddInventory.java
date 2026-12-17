@@ -9,11 +9,12 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.sk.skMinecraft.SkMinecraft;
 import org.sk.skMinecraft.SkMinecraft.StringCommand;
 import org.sk.skMinecraft.commands.ArgumentParser.ParseResult;
+import org.sk.skMinecraft.util.PlayerUtil;
 
 
 public class AddInventory extends Command{
 
-    private int playerIndex;
+    private PlayerUtil player;
     private Material material;
     private int amount;
 
@@ -25,7 +26,7 @@ public class AddInventory extends Command{
         ArgumentParser parser = new ArgumentParser();
 
         parser.addPositionalArguments(
-            ArgumentParser.IntParser,
+            ArgumentParser.PlayerParser,
             ArgumentParser.StringParser,
             ArgumentParser.IntParser
         );
@@ -42,7 +43,7 @@ public class AddInventory extends Command{
             return;
         }
 
-        this.playerIndex = result.getPositional(0);
+        this.player = result.getPositional(0);
 
         String blockId = result.getPositional(1);
         this.material = Material.matchMaterial(blockId.toUpperCase());
@@ -57,10 +58,7 @@ public class AddInventory extends Command{
     @Override
     public void apply() {
         SkMinecraft.runOnMainThread(() -> {
-            Player[] players = Bukkit.getOnlinePlayers().toArray(new Player[0]);
-            Player target = players[playerIndex];
-
-            Inventory inv = target.getInventory();
+            Inventory inv = this.player.getPlayer().getInventory();
 
             ItemStack stack = new ItemStack(material, this.amount);
             ItemMeta meta = stack.getItemMeta();
