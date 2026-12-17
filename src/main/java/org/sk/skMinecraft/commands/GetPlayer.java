@@ -1,6 +1,5 @@
 package org.sk.skMinecraft.commands;
 
-import java.rmi.server.UID;
 import java.util.UUID;
 
 import org.bukkit.Bukkit;
@@ -15,16 +14,17 @@ import org.bukkit.util.RayTraceResult;
 import org.sk.skMinecraft.SkMinecraft;
 import org.sk.skMinecraft.SkMinecraft.StringCommand;
 import org.sk.skMinecraft.commands.ArgumentParser.ParseResult;
+import org.sk.skMinecraft.util.PlayerUtil;
 
 public class GetPlayer extends Command {
 
-    private int playerIndex;
+    private PlayerUtil player;
 
     public GetPlayer(StringCommand command) {
         ArgumentParser parser = new ArgumentParser();
 
         parser.addPositionalArguments(
-                ArgumentParser.IntParser);
+                ArgumentParser.PlayerParser);
 
         ParseResult arguments = parser.parse(command.arguments());
 
@@ -33,7 +33,7 @@ public class GetPlayer extends Command {
             return;
         }
 
-        this.playerIndex = arguments.getPositional(0);
+        this.player = arguments.getPositional(0);
     }
 
     public static String convertPlayerToString(Player target, int playerIndex) {
@@ -91,7 +91,8 @@ public class GetPlayer extends Command {
         }
 
         String looking_at_block_output = looking_at + ":" + block_x + ":" + block_y + ":" + block_z + ":" + block_world;
-        String lookint_at_entity_output = GetEntity.informationString(SkMinecraft.secondLevelSeperator, looking_at_entity_id, Bukkit.getEntity(looking_at_entity_id));
+        String lookint_at_entity_output = GetEntity.informationString(SkMinecraft.secondLevelSeperator,
+                looking_at_entity_id, Bukkit.getEntity(looking_at_entity_id));
 
         return SkMinecraft.joinWithSeperator(
                 playerIndex,
@@ -116,15 +117,7 @@ public class GetPlayer extends Command {
     @Override
     public void apply() {
         SkMinecraft.runOnMainThread(() -> {
-            Player[] players = Bukkit.getOnlinePlayers().toArray(new Player[0]);
-            if (playerIndex < 0 || playerIndex >= players.length) {
-                writer.println("error invalid_index");
-                return;
-            }
-
-            Player target = players[playerIndex];
-
-            String result = GetPlayer.convertPlayerToString(target, playerIndex);
+            String result = GetPlayer.convertPlayerToString(this.player.getPlayer(), this.player.getPlayerIndex());
 
             writer.println(result);
         });
