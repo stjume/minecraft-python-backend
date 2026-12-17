@@ -6,6 +6,7 @@ import org.bukkit.util.Vector;
 import org.sk.skMinecraft.SkMinecraft;
 import org.sk.skMinecraft.SkMinecraft.StringCommand;
 import org.sk.skMinecraft.commands.ArgumentParser.ParseResult;
+import org.sk.skMinecraft.util.PlayerUtil;
 
 public class SetPlayerVelocity extends Command {
 
@@ -18,7 +19,7 @@ public class SetPlayerVelocity extends Command {
     };
 
     private Type type;
-    private int playerIndex;
+    private PlayerUtil player;
     private double strength;
     private boolean add;
     private double x, y, z;
@@ -28,7 +29,7 @@ public class SetPlayerVelocity extends Command {
 
         parser.addPositionalArguments(
                 ArgumentParser.StringParser,
-                ArgumentParser.IntParser,
+                ArgumentParser.PlayerParser,
                 ArgumentParser.DoubleParser);
 
         parser.addOptionalArgument("x", ArgumentParser.DoubleParser, 0d);
@@ -45,7 +46,7 @@ public class SetPlayerVelocity extends Command {
         }
 
         this.type = Type.valueOf(result.getPositional(0));
-        this.playerIndex = result.getPositional(1);
+        this.player = result.getPositional(1);
         this.strength = result.getPositional(2);
         this.add = result.getFlag("add");
 
@@ -57,12 +58,7 @@ public class SetPlayerVelocity extends Command {
     @Override
     public void apply() {
         SkMinecraft.runOnMainThread(() -> {
-            Player[] players = Bukkit.getOnlinePlayers().toArray(new Player[0]);
-            if (playerIndex < 0 || playerIndex >= players.length) {
-                return;
-            }
-
-            Player target = players[this.playerIndex];
+            Player target = this.player.getPlayer();
 
             switch (this.type) {
                 case UP -> useNewVelocity(target, new Vector(0, 1, 0).multiply(this.strength));

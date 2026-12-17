@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.sk.skMinecraft.SkMinecraft;
 import org.sk.skMinecraft.SkMinecraft.StringCommand;
 import org.sk.skMinecraft.commands.ArgumentParser.ParseResult;
+import org.sk.skMinecraft.util.PlayerUtil;
 
 public class SetPlayerStat extends Command {
 
@@ -20,7 +21,7 @@ public class SetPlayerStat extends Command {
     }
 
     private Type type;
-    private int playerIndex;
+    private PlayerUtil player;
     private double value;
 
     public SetPlayerStat(StringCommand command){
@@ -28,7 +29,7 @@ public class SetPlayerStat extends Command {
 
         parser.addPositionalArguments(
             ArgumentParser.StringParser,
-            ArgumentParser.IntParser,
+            ArgumentParser.PlayerParser,
             ArgumentParser.DoubleParser
         );
 
@@ -42,19 +43,14 @@ public class SetPlayerStat extends Command {
         String typeName = result.getPositional(0);
         this.type = Type.valueOf(typeName.toUpperCase());
 
-        this.playerIndex = result.getPositional(1);
+        this.player= result.getPositional(1);
         this.value = result.getPositional(2);
     }
 
     @Override
     public void apply() {
         SkMinecraft.runOnMainThread(() -> {
-            Player[] players = Bukkit.getOnlinePlayers().toArray(new Player[0]);
-            if(playerIndex < 0 || playerIndex >= players.length) {
-                return;
-            }
-
-            Player target = players[this.playerIndex];
+            Player target = this.player.getPlayer();
 
             switch (this.type) {
                 case MAX_HEALTH -> {

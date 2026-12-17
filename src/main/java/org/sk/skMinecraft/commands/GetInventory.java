@@ -8,16 +8,17 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.sk.skMinecraft.SkMinecraft;
 import org.sk.skMinecraft.SkMinecraft.StringCommand;
 import org.sk.skMinecraft.commands.ArgumentParser.ParseResult;
+import org.sk.skMinecraft.util.PlayerUtil;
 
 public class GetInventory extends Command {
 
-    private int playerIndex;
+    private PlayerUtil player;
 
     public GetInventory(StringCommand command) {
         ArgumentParser parser = new ArgumentParser();
 
         parser.addPositionalArguments(
-            ArgumentParser.IntParser
+            ArgumentParser.PlayerParser
         );
 
         ParseResult result = parser.parse(command.arguments());
@@ -27,20 +28,13 @@ public class GetInventory extends Command {
             return;
         }
 
-        this.playerIndex = result.getPositional(0);
+        this.player = result.getPositional(0);
     }
 
     @Override
     public void apply() {
         SkMinecraft.runOnMainThread(() -> {
-            Player[] players = Bukkit.getOnlinePlayers().toArray(new Player[0]);
-            if(playerIndex < 0 || playerIndex >= players.length) {
-                writer.println("error invalid_index");
-                return;
-            }
-
-            Player target = players[playerIndex];
-            Inventory inv = target.getInventory();
+            Inventory inv = this.player.getPlayer().getInventory();
 
             StringBuilder result = new StringBuilder();
 

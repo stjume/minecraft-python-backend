@@ -4,10 +4,12 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.sk.skMinecraft.SkMinecraft.StringCommand;
 import org.sk.skMinecraft.commands.ArgumentParser.ParseResult;
+import org.sk.skMinecraft.util.PlayerUtil;
 
 public class ShowTitle extends Command {
 
-    private int player;
+    private PlayerUtil player;
+    private boolean all;
     private String title;
     private String subtitle;
     private int fadeIn;
@@ -18,22 +20,27 @@ public class ShowTitle extends Command {
         ArgumentParser parser = new ArgumentParser();
 
         parser.addPositionalArguments(
-            ArgumentParser.IntParser,
-            ArgumentParser.StringParser,
-            ArgumentParser.StringParser,
-            ArgumentParser.IntParser,
-            ArgumentParser.IntParser,
-            ArgumentParser.IntParser
-        );
+                ArgumentParser.or(ArgumentParser.PlayerParser, ArgumentParser.AllowNegativeInteger),
+                ArgumentParser.StringParser,
+                ArgumentParser.StringParser,
+                ArgumentParser.IntParser,
+                ArgumentParser.IntParser,
+                ArgumentParser.IntParser);
 
         ParseResult result = parser.parse(command.arguments());
 
-        if(!result.isValid()) {
+        if (!result.isValid()) {
             this.valid = false;
             return;
         }
 
-        this.player = result.getPositional(0);
+        Object playerResult = result.getPositional(0);
+        if (playerResult instanceof PlayerUtil) {
+            this.player = (PlayerUtil) playerResult;
+        } else {
+            this.all = true;
+        }
+
         this.title = result.getPositional(1);
         this.subtitle = result.getPositional(2);
         this.fadeIn = result.getPositional(3);
@@ -43,19 +50,15 @@ public class ShowTitle extends Command {
 
     @Override
     public void apply() {
-        Player[] players = Bukkit.getOnlinePlayers().toArray(new Player[0]);
-
-        if(this.player < 0) {
-            for(int i = 0;i < players.length;i++) {
+        if (this.all) {
+            Player[] players = Bukkit.getOnlinePlayers().toArray(new Player[0]);
+            for (int i = 0; i < players.length; i++) {
                 players[i].sendTitle(this.title, this.subtitle, this.fadeIn, this.stay, this.fadeOut);
-            }    
-        } else {
-            if(this.player > players.length) return;
-            
-            players[this.player].sendTitle(this.title, this.subtitle, this.fadeIn, this.stay, this.fadeOut);
-        }
-        
-    }
+            }
 
-    
+            return;
+        }
+
+        this.player.getPlayer().sendTitle(this.title, this.subtitle, this.fadeIn, this.stay, this.fadeOut);
+    }
 }
